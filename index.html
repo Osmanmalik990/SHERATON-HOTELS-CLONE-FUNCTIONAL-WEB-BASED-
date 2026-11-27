@@ -1,0 +1,384 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luxury Stays | Hotel Booking</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;color:#243447;background:#f7f8fa}
+header{background:#102c46;color:white;padding:20px 7%;display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:Georgia,serif;font-size:27px;letter-spacing:2px}
+nav a{color:white;text-decoration:none;margin-left:24px;font-size:14px}
+.hero{min-height:430px;background:linear-gradient(#071c32aa,#071c3266),url('https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1800&q=85') center/cover;display:flex;align-items:center;justify-content:center;text-align:center;color:white;padding:50px 20px}
+.hero h1{font-family:Georgia,serif;font-size:48px;margin-bottom:15px}
+.hero p{font-size:17px;margin-bottom:28px}
+.search{background:white;padding:20px;border-radius:8px;max-width:1050px;margin:-45px auto 45px;position:relative;box-shadow:0 8px 30px #0002;display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:12px}
+input,select{padding:13px;border:1px solid #ddd;border-radius:5px;width:100%;font-size:14px;background:white}
+button{background:#ad874b;color:white;border:0;padding:14px 22px;border-radius:5px;cursor:pointer;font-weight:bold}
+button:hover{background:#8d6b38}
+.container{max-width:1200px;margin:auto;padding:20px}
+.section-title{text-align:center;margin-bottom:30px}
+.section-title h2{font-family:Georgia,serif;font-size:32px;color:#102c46;margin-bottom:10px}
+.filters{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:25px}
+.filters select{max-width:210px}
+.results{display:grid;grid-template-columns:repeat(3,1fr);gap:25px}
+.hotel{background:white;border-radius:9px;overflow:hidden;box-shadow:0 4px 18px #00000010;transition:.2s}
+.hotel:hover{transform:translateY(-5px)}
+.hotel img{width:100%;height:220px;object-fit:cover}
+.hotel-info{padding:20px}
+.hotel-info h3{font-family:Georgia,serif;font-size:21px;margin-bottom:8px;color:#102c46}
+.location{color:#777;font-size:13px;margin-bottom:12px}
+.rating{color:#b58a43;font-size:14px;margin-bottom:12px}
+.description{color:#666;font-size:14px;line-height:1.6;margin-bottom:18px}
+.price-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.price{font-size:21px;font-weight:bold;color:#102c46}
+.price small{font-size:12px;font-weight:normal;color:#777}
+.price-row button{padding:11px 16px}
+.no-results{text-align:center;padding:40px;grid-column:1/-1;color:#777}
+footer{margin-top:70px;background:#102c46;color:white;text-align:center;padding:35px 15px;line-height:2}
+footer p{font-size:13px;color:#ccc}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:10;align-items:center;justify-content:center;padding:15px}
+.modal-content{background:white;border-radius:10px;padding:28px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto}
+.modal-content h2{font-family:Georgia,serif;color:#102c46;margin-bottom:18px}
+.modal-content label{display:block;margin:13px 0 6px;font-size:13px;font-weight:bold}
+.modal-content button{width:100%;margin-top:18px}
+.close{float:right;cursor:pointer;font-size:25px;color:#777}
+.confirmation{text-align:center}
+.confirmation h2{color:#287a53}
+.booking-id{background:#f1f4f6;padding:12px;margin:18px 0;border-radius:5px;font-weight:bold}
+@media(max-width:850px){
+ .search{margin:20px 15px 35px;grid-template-columns:1fr 1fr}
+ .results{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:550px){
+ header{padding:18px 5%;flex-direction:column;gap:14px}
+ nav a{margin:0 8px;font-size:12px}
+ .hero h1{font-size:34px}
+ .search{grid-template-columns:1fr}
+ .results{grid-template-columns:1fr}
+ .hotel img{height:230px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">LUXURY STAYS</div>
+ <nav>
+  <a href="#">Home</a>
+  <a href="#hotels">Hotels</a>
+  <a href="#about">About</a>
+ </nav>
+</header>
+
+<section class="hero">
+ <div>
+  <h1>Discover Extraordinary Stays</h1>
+  <p>Experience luxury, comfort and unforgettable hospitality.</p>
+ </div>
+</section>
+
+<div class="search">
+ <input id="destination" placeholder="Where do you want to go?">
+ <input type="date" id="checkin" aria-label="Check-in date">
+ <input type="date" id="checkout" aria-label="Check-out date">
+ <select id="guests">
+  <option value="1">1 Guest</option>
+  <option value="2" selected>2 Guests</option>
+  <option value="3">3 Guests</option>
+  <option value="4">4 Guests</option>
+  <option value="5">5 Guests</option>
+ </select>
+ <button onclick="searchHotels()">Search</button>
+</div>
+
+<main class="container" id="hotels">
+ <div class="section-title">
+  <h2>Explore Our Hotels</h2>
+  <p>Find the perfect place for your next journey.</p>
+ </div>
+
+ <div class="filters">
+  <select id="priceFilter" onchange="searchHotels()">
+   <option value="all">All Prices</option>
+   <option value="100">Under $100</option>
+   <option value="200">Under $200</option>
+   <option value="300">Under $300</option>
+  </select>
+
+  <select id="ratingFilter" onchange="searchHotels()">
+   <option value="0">All Ratings</option>
+   <option value="4">4+ Stars</option>
+   <option value="4.5">4.5+ Stars</option>
+   <option value="5">5 Stars</option>
+  </select>
+
+  <select id="typeFilter" onchange="searchHotels()">
+   <option value="all">All Hotel Types</option>
+   <option value="Beach">Beach Resort</option>
+   <option value="City">City Hotel</option>
+   <option value="Luxury">Luxury Hotel</option>
+  </select>
+ </div>
+
+ <div class="results" id="hotelResults"></div>
+</main>
+
+<section class="container" id="about">
+ <div class="section-title">
+  <h2>Hospitality Beyond Expectations</h2>
+  <p>Discover beautiful destinations and comfortable stays.</p>
+ </div>
+</section>
+
+<footer>
+ <h2 class="logo">LUXURY STAYS</h2>
+ <p>Experience the world. Enjoy every moment.</p>
+ <p>Unofficial hotel booking website demonstration.</p>
+ <p>© 2026 Luxury Stays. Educational Project.</p>
+</footer>
+
+<!-- Booking Modal -->
+<div class="modal" id="bookingModal">
+ <div class="modal-content">
+  <span class="close" onclick="closeModal()">&times;</span>
+  <div id="bookingForm">
+   <h2>Complete Your Reservation</h2>
+   <p id="selectedHotel"></p>
+
+   <form onsubmit="confirmBooking(event)">
+    <label>Full Name</label>
+    <input id="customerName" required placeholder="Enter your name">
+
+    <label>Email Address</label>
+    <input id="customerEmail" type="email" required placeholder="Enter your email">
+
+    <label>Check-in Date</label>
+    <input id="bookingCheckin" type="date" required>
+
+    <label>Check-out Date</label>
+    <input id="bookingCheckout" type="date" required>
+
+    <label>Number of Guests</label>
+    <select id="bookingGuests">
+     <option value="1">1 Guest</option>
+     <option value="2">2 Guests</option>
+     <option value="3">3 Guests</option>
+     <option value="4">4 Guests</option>
+     <option value="5">5 Guests</option>
+    </select>
+
+    <button type="submit">Confirm Reservation</button>
+   </form>
+  </div>
+
+  <div id="confirmation" class="confirmation" style="display:none">
+   <h2>Booking Confirmed!</h2>
+   <p>Your demo reservation has been saved successfully.</p>
+   <div class="booking-id" id="bookingID"></div>
+   <div id="bookingDetails"></div>
+   <button onclick="closeModal()">Done</button>
+  </div>
+ </div>
+</div>
+
+<script>
+const hotels = [
+ {
+  id:1,name:"Grand Ocean Resort",city:"Dubai",type:"Beach",
+  rating:4.9,price:180,
+  image:"https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=900&q=80",
+  description:"Enjoy beautiful ocean views and exceptional luxury."
+ },
+ {
+  id:2,name:"Royal Palace Hotel",city:"Paris",type:"Luxury",
+  rating:4.8,price:250,
+  image:"https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=900&q=80",
+  description:"A luxurious experience in the heart of the city."
+ },
+ {
+  id:3,name:"Mountain View Suites",city:"Switzerland",type:"Luxury",
+  rating:4.7,price:150,
+  image:"https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=900&q=80",
+  description:"Relax with breathtaking mountain scenery."
+ },
+ {
+  id:4,name:"Seaside Paradise",city:"Maldives",type:"Beach",
+  rating:5,price:290,
+  image:"https://images.unsplash.com/photo-1573843981267-be1999ff37cd?auto=format&fit=crop&w=900&q=80",
+  description:"Discover a peaceful tropical island escape."
+ },
+ {
+  id:5,name:"Urban Grand Hotel",city:"New York",type:"City",
+  rating:4.5,price:120,
+  image:"https://images.unsplash.com/photo-1564501049412-61c2a3083791?auto=format&fit=crop&w=900&q=80",
+  description:"Modern comfort in a vibrant city destination."
+ },
+ {
+  id:6,name:"The Elegant Stay",city:"London",type:"City",
+  rating:4.6,price:195,
+  image:"https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80",
+  description:"Elegant rooms and outstanding hospitality."
+ }
+];
+
+let selectedHotel = null;
+
+function renderHotels(list){
+ const results=document.getElementById("hotelResults");
+ results.innerHTML="";
+
+ if(!list.length){
+  results.innerHTML='<div class="no-results">No hotels found. Try changing your search or filters.</div>';
+  return;
+ }
+
+ list.forEach(h=>{
+  results.innerHTML+=`
+   <article class="hotel">
+    <img src="${h.image}" alt="${h.name}" loading="lazy">
+    <div class="hotel-info">
+     <h3>${h.name}</h3>
+     <div class="location">📍 ${h.city}</div>
+     <div class="rating">★★★★★ ${h.rating} / 5</div>
+     <p class="description">${h.description}</p>
+     <div class="price-row">
+      <div class="price">$${h.price}<small> / night</small></div>
+      <button onclick="openBooking(${h.id})">Book Now</button>
+     </div>
+    </div>
+   </article>`;
+ });
+}
+
+function searchHotels(){
+ const destination=document.getElementById("destination").value.toLowerCase().trim();
+ const price=document.getElementById("priceFilter").value;
+ const rating=Number(document.getElementById("ratingFilter").value);
+ const type=document.getElementById("typeFilter").value;
+
+ const filtered=hotels.filter(h=>{
+  return (
+   (h.name.toLowerCase().includes(destination) ||
+    h.city.toLowerCase().includes(destination) || !destination) &&
+   (price==="all" || h.price<Number(price)) &&
+   h.rating>=rating &&
+   (type==="all" || h.type===type)
+  );
+ });
+
+ renderHotels(filtered);
+}
+
+function openBooking(id){
+ selectedHotel=hotels.find(h=>h.id===id);
+ document.getElementById("bookingForm").style.display="block";
+ document.getElementById("confirmation").style.display="none";
+ document.getElementById("selectedHotel").textContent=
+  selectedHotel.name+" — $"+selectedHotel.price+" per night";
+
+ const today=new Date();
+ const minDate=new Date(today.getTime()-today.getTimezoneOffset()*60000)
+  .toISOString().split("T")[0];
+
+ document.getElementById("bookingCheckin").min=minDate;
+ document.getElementById("bookingCheckout").min=minDate;
+
+ const checkin=document.getElementById("checkin").value;
+ const checkout=document.getElementById("checkout").value;
+
+ document.getElementById("bookingCheckin").value=checkin;
+ document.getElementById("bookingCheckout").value=checkout;
+ document.getElementById("bookingGuests").value=
+  document.getElementById("guests").value;
+
+ document.getElementById("bookingModal").style.display="flex";
+}
+
+function closeModal(){
+ document.getElementById("bookingModal").style.display="none";
+}
+
+document.getElementById("bookingCheckin").addEventListener("change",function(){
+ document.getElementById("bookingCheckout").min=this.value;
+});
+
+function confirmBooking(event){
+ event.preventDefault();
+
+ const name=document.getElementById("customerName").value.trim();
+ const email=document.getElementById("customerEmail").value.trim();
+ const checkin=document.getElementById("bookingCheckin").value;
+ const checkout=document.getElementById("bookingCheckout").value;
+ const guests=Number(document.getElementById("bookingGuests").value);
+
+ const start=new Date(checkin+"T00:00:00");
+ const end=new Date(checkout+"T00:00:00");
+ const nights=Math.round((end-start)/86400000);
+
+ if(!name || !email || !checkin || !checkout){
+  alert("Please complete all booking details.");
+  return;
+ }
+
+ if(isNaN(start.getTime()) || isNaN(end.getTime()) || nights<=0){
+  alert("Check-out must be after check-in.");
+  return;
+ }
+
+ const booking={
+  id:"LS"+Date.now().toString().slice(-8),
+  customer:name,
+  email:email,
+  hotel:selectedHotel.name,
+  checkin:checkin,
+  checkout:checkout,
+  guests:guests,
+  nights:nights,
+  total:selectedHotel.price*nights,
+  createdAt:new Date().toISOString()
+ };
+
+ try{
+  const saved=JSON.parse(localStorage.getItem("luxuryBookings")||"[]");
+  saved.push(booking);
+  localStorage.setItem("luxuryBookings",JSON.stringify(saved));
+ }catch(error){
+  alert("Your browser could not save the booking. Please enable local storage.");
+  return;
+ }
+
+ document.getElementById("bookingForm").style.display="none";
+ document.getElementById("confirmation").style.display="block";
+ document.getElementById("bookingID").textContent="Booking ID: "+booking.id;
+
+ document.getElementById("bookingDetails").innerHTML=`
+  <p><strong>Name:</strong> ${booking.customer}</p>
+  <p><strong>Hotel:</strong> ${booking.hotel}</p>
+  <p><strong>Check-in:</strong> ${booking.checkin}</p>
+  <p><strong>Check-out:</strong> ${booking.checkout}</p>
+  <p><strong>Guests:</strong> ${booking.guests}</p>
+  <p><strong>Nights:</strong> ${booking.nights}</p>
+  <p><strong>Total:</strong> $${booking.total}</p>
+  <p style="margin-top:12px;color:#287a53">
+   Demo confirmation — no payment was processed.
+  </p>`;
+}
+
+document.getElementById("checkout").addEventListener("change",function(){
+ document.getElementById("checkin").max=this.value;
+});
+
+document.getElementById("checkin").addEventListener("change",function(){
+ document.getElementById("checkout").min=this.value;
+});
+
+renderHotels(hotels);
+</script>
+
+</body>
+</html>
